@@ -16,7 +16,7 @@ const Hero = () => {
       <div className="container" style={{ width: '100%' }}>
         <div className="grid-2" style={{ alignItems: 'flex-start' }}>
           {/* Left Column: Typography & Info (Refined vertical margins and gaps) */}
-          <motion.div 
+          <motion.div
             className="hero-text-content"
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
@@ -36,7 +36,7 @@ const Hero = () => {
               Shehan Maduwantha
             </h1>
             <h2 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '1.0rem' }} className="text-gradient">
-              UI/UX Engineer & Trainee Software Engineer
+              Trainee UI/UX Engineer & Frontend Developer
             </h2>
             <p className="hero-desc" style={{ fontSize: '1.1rem', marginBottom: '1.5rem', lineHeight: '1.55', color: 'var(--text-muted)' }}>
               I design and build user-centered digital experiences that are intuitive, accessible, and impactful.
@@ -53,8 +53,8 @@ const Hero = () => {
               <a href="#contact" className="btn btn-secondary" style={{ padding: '0.75rem 1.75rem', borderRadius: '9999px' }}>
                 Contact Me
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect width="20" height="16" x="2" y="4" rx="2"/>
-                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                 </svg>
               </a>
             </div>
@@ -82,7 +82,7 @@ const Hero = () => {
           >
             <div className="hero-image-wrapper">
               {/* Framer Motion Figma Selection Frame with Inner Shadow Effect */}
-              <motion.div 
+              <motion.div
                 className="figma-frame-overlay"
                 animate={{
                   boxShadow: [
@@ -122,9 +122,9 @@ const Hero = () => {
               </motion.div>
 
               <div className="hero-image-glow" />
-              <img 
-                src={profileImg} 
-                alt="Shehan Maduwantha - UI/UX Engineer" 
+              <img
+                src={profileImg}
+                alt="Shehan Maduwantha - UI/UX Engineer"
                 className="hero-profile-img"
               />
             </div>
