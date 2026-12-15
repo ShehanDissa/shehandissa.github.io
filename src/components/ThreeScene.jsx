@@ -1,246 +1,180 @@
-import { useRef, useMemo, useEffect } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, Float } from '@react-three/drei';
+import { useEffect, useMemo, useRef } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
-// 3D UI Constellation & Floating Wireframe Node Network
-const UIConstellationNetwork = ({ theme, primaryHex, secondaryHex, isWireframe }) => {
-  const pointsRef = useRef();
-  const linesRef = useRef();
-  const shapesGroupRef = useRef();
+const smoothStep = (value) => value * value * (3 - 2 * value);
 
-  const primaryColor = useMemo(() => new THREE.Color(primaryHex), [primaryHex]);
-  const secondaryColor = useMemo(() => new THREE.Color(secondaryHex), [secondaryHex]);
-
-  // Generate 3D Constellation Nodes and Dynamic Interconnecting Line Segments
-  const { nodePositions, linePositions, lineColors } = useMemo(() => {
-    const nodeCount = 42;
-    const positions = new Float32Array(nodeCount * 3);
-    const linePos = [];
-    const lineCols = [];
-
-    // Generate random 3D node points in space
-    for (let i = 0; i < nodeCount; i++) {
-      const radius = 2.5 + Math.random() * 3.5;
-      const theta = Math.random() * Math.PI * 2;
-      const y = (Math.random() - 0.5) * 12.0;
-
-      positions[i * 3] = radius * Math.cos(theta);
-      positions[i * 3 + 1] = y;
-      positions[i * 3 + 2] = radius * Math.sin(theta);
-    }
-
-    // Connect nodes with line segments if within threshold distance
-    const maxDistance = 3.0;
-    for (let i = 0; i < nodeCount; i++) {
-      for (let j = i + 1; j < nodeCount; j++) {
-        const dx = positions[i * 3] - positions[j * 3];
-        const dy = positions[i * 3 + 1] - positions[j * 3 + 1];
-        const dz = positions[i * 3 + 2] - positions[j * 3 + 2];
-        const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-
-        if (dist < maxDistance) {
-          linePos.push(
-            positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2],
-            positions[j * 3], positions[j * 3 + 1], positions[j * 3 + 2]
-          );
-
-          const col = Math.random() > 0.5 ? primaryColor : secondaryColor;
-          lineCols.push(col.r, col.g, col.b, col.r, col.g, col.b);
-        }
-      }
-    }
-
-    return {
-      nodePositions: positions,
-      linePositions: new Float32Array(linePos),
-      lineColors: new Float32Array(lineCols),
-    };
-  }, [primaryColor, secondaryColor]);
-
-  useFrame((state) => {
-    const t = state.clock.getElapsedTime();
-
-    if (pointsRef.current) {
-      pointsRef.current.rotation.y = t * 0.03;
-      pointsRef.current.rotation.x = Math.sin(t * 0.02) * 0.04;
-    }
-
-    if (linesRef.current) {
-      linesRef.current.rotation.y = t * 0.03;
-      linesRef.current.rotation.x = Math.sin(t * 0.02) * 0.04;
-    }
-
-    if (shapesGroupRef.current) {
-      shapesGroupRef.current.rotation.y = -t * 0.02;
-    }
-  });
-
-  return (
-    <group>
-      {/* 3D Glowing Constellation Node Points */}
-      <points ref={pointsRef}>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[nodePositions, 3]} />
-        </bufferGeometry>
-        <pointsMaterial
-          size={0.12}
-          color={primaryHex}
-          transparent
-          opacity={0.85}
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-        />
-      </points>
-
-      {/* Interconnecting Wireframe Constellation Lines */}
-      <lineSegments ref={linesRef}>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[linePositions, 3]} />
-          <bufferAttribute attach="attributes-color" args={[lineColors, 3]} />
-        </bufferGeometry>
-        <lineBasicMaterial
-          vertexColors
-          transparent
-          opacity={0.35}
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-        />
-      </lineSegments>
-
-      {/* Floating Geometric UI Wireframe Nodes (Cubes, Octahedrons, Torus Rings) */}
-      <group ref={shapesGroupRef}>
-        {/* Node 1: Floating Wireframe Cube */}
-        <mesh position={[2.2, 0.8, -0.5]} rotation={[0.4, 0.6, 0]}>
-          <boxGeometry args={[0.7, 0.7, 0.7]} />
-          <meshStandardMaterial color={primaryHex} emissive={primaryHex} emissiveIntensity={0.8} wireframe />
-        </mesh>
-
-        {/* Node 2: Floating Octahedron */}
-        <mesh position={[-2.4, -0.6, 0.4]} rotation={[0.2, -0.5, 0.3]}>
-          <octahedronGeometry args={[0.5]} />
-          <meshStandardMaterial color={secondaryHex} emissive={secondaryHex} emissiveIntensity={0.8} wireframe />
-        </mesh>
-
-        {/* Node 3: Torus Ring */}
-        <mesh position={[1.8, -1.8, 0.6]} rotation={[1.2, 0.2, 0]}>
-          <torusGeometry args={[0.5, 0.06, 16, 32]} />
-          <meshStandardMaterial color={primaryHex} emissive={primaryHex} emissiveIntensity={0.6} wireframe />
-        </mesh>
-
-        {/* Node 4: Wireframe UI Glass Panel */}
-        <mesh position={[-1.6, 1.8, -0.8]} rotation={[-0.3, 0.4, 0]}>
-          <planeGeometry args={[1.0, 0.7]} />
-          <meshStandardMaterial color={secondaryHex} transparent opacity={0.3} wireframe />
-        </mesh>
-      </group>
-    </group>
-  );
+const sampleRange = (progress, start, end, from, to) => {
+  const amount = smoothStep(THREE.MathUtils.clamp((progress - start) / (end - start), 0, 1));
+  return THREE.MathUtils.lerp(from, to, amount);
 };
 
-// 3D Controller Handling Top-to-Bottom Scroll Flow & Mouse Parallax
-const UIConstellationScene = ({ theme, activeColorTheme, isWireframe, isInteractiveMode }) => {
-  const groupRef = useRef();
-  const scrollY = useRef(0);
+const createConstellation = () => {
+  const count = 42;
+  const positions = new Float32Array(count * 3);
+  const edges = [];
+  let seed = 1927;
+  const random = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
 
-  const primaryHex = activeColorTheme?.hex || (theme === 'dark' ? '#8b5cf6' : '#6d28d9');
-  const secondaryHex = activeColorTheme?.secondaryHex || (theme === 'dark' ? '#06b6d4' : '#0891b2');
+  for (let index = 0; index < count; index += 1) {
+    const angle = random() * Math.PI * 2;
+    const radius = 0.72 + random() * 1.48;
+    positions[index * 3] = Math.cos(angle) * radius;
+    positions[index * 3 + 1] = (random() - 0.5) * 4.6;
+    positions[index * 3 + 2] = Math.sin(angle) * radius * 0.75;
+  }
+
+  for (let first = 0; first < count; first += 1) {
+    for (let second = first + 1; second < count; second += 1) {
+      const dx = positions[first * 3] - positions[second * 3];
+      const dy = positions[first * 3 + 1] - positions[second * 3 + 1];
+      const dz = positions[first * 3 + 2] - positions[second * 3 + 2];
+      if (dx * dx + dy * dy + dz * dz < 1.38 * 1.38) {
+        edges.push(
+          positions[first * 3], positions[first * 3 + 1], positions[first * 3 + 2],
+          positions[second * 3], positions[second * 3 + 1], positions[second * 3 + 2],
+        );
+      }
+    }
+  }
+
+  return { positions, edges: new Float32Array(edges) };
+};
+
+const Constellation = () => {
+  const network = useRef(null);
+  const prefersReducedMotion = useRef(false);
+  const { positions, edges } = useMemo(createConstellation, []);
 
   useEffect(() => {
-    const handleScroll = () => {
-      scrollY.current = window.scrollY;
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updateMotionPreference = () => { prefersReducedMotion.current = motionPreference.matches; };
+    updateMotionPreference();
+    motionPreference.addEventListener('change', updateMotionPreference);
+    return () => motionPreference.removeEventListener('change', updateMotionPreference);
   }, []);
 
   useFrame((state) => {
-    const t = state.clock.getElapsedTime();
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight || 1;
-    const scrollRatio = Math.min(Math.max(scrollY.current / docHeight, 0), 1);
-
-    if (groupRef.current && !isInteractiveMode) {
-      // SMOOTH LERP ALONG SCROLL TRAJECTORY (SHIFTED TO SIDE IN HERO TO NEVER OBSCURIE PORTRAIT PHOTO)
-      let targetX = 3.2;
-      let targetY = 0;
-      let targetZ = -1.2;
-      let targetRotX = state.pointer.y * 0.15 + Math.sin(t * 0.3) * 0.04;
-      let targetRotY = state.pointer.x * 0.2 + (scrollRatio * Math.PI * 1.5);
-
-      if (scrollRatio > 0.2 && scrollRatio <= 0.45) {
-        const factor = (scrollRatio - 0.2) / 0.25;
-        targetX = 3.2 * (1 - factor) + (-3.0 * factor);
-        targetY = 0.2 * factor;
-        targetZ = -0.8 * factor;
-      } else if (scrollRatio > 0.45 && scrollRatio <= 0.75) {
-        const factor = (scrollRatio - 0.45) / 0.3;
-        targetX = -3.0 * (1 - factor) + (3.0 * factor);
-        targetY = -0.2 * factor;
-        targetZ = -0.8 * (1 - factor) + (0.5 * factor);
-      } else if (scrollRatio > 0.75) {
-        const factor = (scrollRatio - 0.75) / 0.25;
-        targetX = 3.0 * (1 - factor) + (0 * factor);
-        targetY = -1.2 * factor;
-        targetZ = -1.5 * factor;
-      }
-
-      groupRef.current.position.x += (targetX - groupRef.current.position.x) * 0.06;
-      groupRef.current.position.y += (targetY - groupRef.current.position.y) * 0.06;
-      groupRef.current.position.z += (targetZ - groupRef.current.position.z) * 0.06;
-
-      groupRef.current.rotation.y += (targetRotY - groupRef.current.rotation.y) * 0.06;
-      groupRef.current.rotation.x += (targetRotX - groupRef.current.rotation.x) * 0.06;
-    }
+    if (!network.current || prefersReducedMotion.current) return;
+    const time = state.clock.elapsedTime;
+    network.current.rotation.y = Math.sin(time * 0.13) * 0.12;
+    network.current.rotation.x = Math.sin(time * 0.16) * 0.035;
   });
 
   return (
-    <group ref={groupRef} position={[3.2, 0, -1.2]} scale={[1.1, 1.1, 1.1]}>
-      <UIConstellationNetwork
-        theme={theme}
-        primaryHex={primaryHex}
-        secondaryHex={secondaryHex}
-        isWireframe={isWireframe}
-      />
+    <group ref={network}>
+      <points>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+        </bufferGeometry>
+        <pointsMaterial size={0.055} color="#a1d9e5" transparent opacity={0.78} sizeAttenuation depthWrite={false} />
+      </points>
+
+      <lineSegments>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[edges, 3]} />
+        </bufferGeometry>
+        <lineBasicMaterial color="#7ab9c8" transparent opacity={0.22} depthWrite={false} />
+      </lineSegments>
+
+      <mesh rotation={[0.32, 0.18, 0]}>
+        <icosahedronGeometry args={[0.72, 1]} />
+        <meshBasicMaterial color="#a1d9e5" wireframe transparent opacity={0.46} depthWrite={false} />
+      </mesh>
+      <mesh rotation={[0.9, 0.25, 0.25]}>
+        <torusGeometry args={[0.96, 0.012, 8, 88]} />
+        <meshBasicMaterial color="#c0edf1" wireframe transparent opacity={0.54} depthWrite={false} />
+      </mesh>
+      <mesh rotation={[1.15, 0.55, -0.5]}>
+        <torusGeometry args={[1.15, 0.008, 5, 88]} />
+        <meshBasicMaterial color="#78bac8" wireframe transparent opacity={0.3} depthWrite={false} />
+      </mesh>
     </group>
   );
 };
 
-const ThreeScene = ({
-  theme = 'dark',
-  activeColorTheme,
-  isWireframe = false,
-  isInteractiveMode = false,
-}) => {
-  const primaryHex = activeColorTheme?.hex || (theme === 'dark' ? '#8b5cf6' : '#6d28d9');
-  const secondaryHex = activeColorTheme?.secondaryHex || (theme === 'dark' ? '#06b6d4' : '#0891b2');
+const ScrollConstellation = () => {
+  const group = useRef(null);
+  const scrollProgress = useRef(0);
+  const prefersReducedMotion = useRef(false);
+  const { viewport } = useThree();
+
+  useEffect(() => {
+    const updateProgress = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      scrollProgress.current = scrollable > 0 ? THREE.MathUtils.clamp(window.scrollY / scrollable, 0, 1) : 0;
+    };
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updateMotionPreference = () => { prefersReducedMotion.current = motionPreference.matches; };
+
+    updateProgress();
+    updateMotionPreference();
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress);
+    motionPreference.addEventListener('change', updateMotionPreference);
+    return () => {
+      window.removeEventListener('scroll', updateProgress);
+      window.removeEventListener('resize', updateProgress);
+      motionPreference.removeEventListener('change', updateMotionPreference);
+    };
+  }, []);
+
+  useFrame((state, delta) => {
+    if (!group.current) return;
+
+    const progress = scrollProgress.current;
+    const sideShift = Math.min(3.2, viewport.width * 0.34);
+    let targetX = sideShift;
+    let targetY = 0;
+    let targetZ = -1.2;
+
+    if (progress > 0.2 && progress <= 0.45) {
+      const amount = smoothStep((progress - 0.2) / 0.25);
+      targetX = THREE.MathUtils.lerp(sideShift, -sideShift * 0.94, amount);
+      targetY = 0.2 * amount;
+      targetZ = THREE.MathUtils.lerp(-1.2, -0.8, amount);
+    } else if (progress > 0.45 && progress <= 0.75) {
+      const amount = smoothStep((progress - 0.45) / 0.3);
+      targetX = THREE.MathUtils.lerp(-sideShift * 0.94, sideShift * 0.94, amount);
+      targetY = THREE.MathUtils.lerp(0.2, -0.2, amount);
+      targetZ = THREE.MathUtils.lerp(-0.8, 0.5, amount);
+    } else if (progress > 0.75) {
+      const amount = smoothStep((progress - 0.75) / 0.25);
+      targetX = THREE.MathUtils.lerp(sideShift * 0.94, 0, amount);
+      targetY = -1.2 * amount;
+      targetZ = THREE.MathUtils.lerp(0.5, -1.5, amount);
+    }
+
+    const easing = 1 - Math.exp(-4.5 * delta);
+    const floatOffset = prefersReducedMotion.current ? 0 : Math.sin(state.clock.elapsedTime * 0.55) * 0.07;
+    const responsiveScale = viewport.width < 7 ? 0.74 : 0.92;
+    const targetRotationX = prefersReducedMotion.current ? 0 : state.pointer.y * 0.14 + Math.sin(state.clock.elapsedTime * 0.28) * 0.06;
+    const targetRotationY = progress * Math.PI * 1.5 + (prefersReducedMotion.current ? 0 : state.pointer.x * 0.2);
+
+    group.current.position.x += (targetX - group.current.position.x) * easing;
+    group.current.position.y += (targetY + floatOffset - group.current.position.y) * easing;
+    group.current.position.z += (targetZ - group.current.position.z) * easing;
+    group.current.scale.setScalar(THREE.MathUtils.lerp(group.current.scale.x, responsiveScale, easing));
+    group.current.rotation.x += (targetRotationX - group.current.rotation.x) * easing;
+    group.current.rotation.y += (targetRotationY - group.current.rotation.y) * easing;
+  });
 
   return (
-    <div className="three-canvas-wrapper" style={{ width: '100vw', height: '100vh' }}>
-      <Canvas
-        camera={{ position: [0, 0, 5.5], fov: 45 }}
-        style={{ background: 'transparent' }}
-        gl={{ antialias: true, alpha: true }}
-      >
-        <ambientLight intensity={0.95} />
-
-        <directionalLight position={[5, 8, 5]} intensity={2.2} color={primaryHex} />
-        <pointLight position={[-5, -4, -2]} intensity={1.8} color={secondaryHex} />
-
-        <Float speed={1.2} rotationIntensity={0.1} floatIntensity={0.2}>
-          <UIConstellationScene
-            theme={theme}
-            activeColorTheme={activeColorTheme}
-            isWireframe={isWireframe}
-            isInteractiveMode={isInteractiveMode}
-          />
-        </Float>
-
-        {isInteractiveMode && (
-          <OrbitControls enableZoom={true} enablePan={true} rotateSpeed={0.8} dampingFactor={0.05} />
-        )}
-      </Canvas>
-    </div>
+    <group ref={group} position={[0, 0, -1.2]}>
+      <Constellation />
+    </group>
   );
 };
+
+const ThreeScene = () => (
+  <div className="three-scene-container" aria-hidden="true">
+    <Canvas camera={{ position: [0, 0, 5.5], fov: 45 }} dpr={[1, 1.4]} gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}>
+      <ScrollConstellation />
+    </Canvas>
+  </div>
+);
 
 export default ThreeScene;

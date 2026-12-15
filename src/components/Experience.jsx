@@ -1,66 +1,68 @@
+const experiences = [
+  {
+    role: 'Trainee Software Engineer',
+    company: 'Informatics International Limited',
+    period: 'Feb 2024 — Present',
+    description: 'Working across frontend development and UI/UX engineering with product designers and development teams.',
+    bullets: [
+      'Build responsive web applications with React.js and SCSS.',
+      'Prototype dashboard experiences in Figma and translate designs into reusable components.',
+      'Create cross-browser layouts and contribute to agile product delivery.',
+    ],
+  },
+  {
+    role: 'BSc (Hons) Computer Science',
+    company: 'Informatics Institute of Technology · Sri Lanka',
+    period: '2023 — Present',
+    description: 'Studying software engineering, algorithms, databases, and object-oriented programming through coursework and practical projects.',
+    bullets: [
+      'Built multithreaded transaction simulations and a currency conversion dashboard.',
+      'Active member of the IEEE Student Branch and Rotaract Club at IIT.',
+    ],
+  },
+  {
+    role: 'Engineering Technology · G.C.E. A/L',
+    company: "St. Anthony's College · Kandy, Sri Lanka",
+    period: '2008 — 2021',
+    description: 'Completed secondary education with a focus on engineering technology, mathematics, and science.',
+    bullets: [
+      'Awarded President Scout in 2021, the highest rank in Sri Lanka Scouting.',
+      'Member of the New Inventors Club, Computer Society, and Environmental Society.',
+    ],
+  },
+];
 
-const Experience = () => {
-  const experiences = [
-    {
-      role: 'Trainee Software Engineer',
-      company: 'Informatics International Limited',
-      period: 'Feb 2024 - Present',
-      description: 'Specializing in frontend development and UI/UX engineering. Collaborating with design and developer teams to design user-friendly modules and build client web solutions.',
-      bullets: [
-        'Developed responsive, pixel-perfect frontend web applications using React.js and SCSS.',
-        'Prototyped interactive dashboard systems in Figma and converted designs into component code.',
-        'Created cross-browser compatible layouts and participated in agile sprint standups.'
-      ]
-    },
-    {
-      role: 'BSc (Hons) in Computer Science (UG)',
-      company: 'Informatics Institute of Technology (IIT) Sri Lanka',
-      period: '2023 - Present',
-      description: 'Acquiring deep knowledge in software engineering, algorithms, database designs, and object-oriented programming. Engaging in active research and software design coursework.',
-      bullets: [
-        'Developed multithreaded transaction simulations and currency conversion dashboards.',
-        'Active member of the IEEE Student Branch and Rotaract Club - IIT.',
-        'Volunteered for tech community activities and student coding projects.'
-      ]
-    },
-    {
-      role: 'Engineering Technology (G.C.E. A/L)',
-      company: "St. Anthony's College, Kandy, Sri Lanka",
-      period: '2008 - 2021',
-      description: 'Completed secondary schooling with a focus on engineering technology foundations, mathematics, and science principles.',
-      bullets: [
-        'Awarded President Scout (2021) - the highest rank in Sri Lanka Scouting.',
-        'Active member of the New Inventors Club, Computer Society, and Environmental Society.'
-      ]
-    }
-  ];
-
-  return (
-    <section id="experience" className="section">
-      <div className="container">
-        <h2 className="section-title">Experience</h2>
-        
-        <div className="timeline">
-          {experiences.map((exp, idx) => (
-            <div key={idx} className="timeline-item">
-              <div className="timeline-dot"></div>
-              <div className="timeline-date">{exp.period}</div>
-              <div className="card timeline-card">
-                <h3 className="timeline-role">{exp.role}</h3>
-                <h4 className="timeline-company">{exp.company}</h4>
-                <p className="timeline-desc">{exp.description}</p>
-                <ul className="timeline-bullets">
-                  {exp.bullets.map((bullet, bIdx) => (
-                    <li key={bIdx}>{bullet}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          ))}
-        </div>
+const Experience = () => (
+  <section id="experience" className="page-section resume-section">
+    <div className="section-heading section-heading-row">
+      <div>
+        <p className="eyebrow"><span className="section-index">02</span> Experience & education</p>
+        <h2>Résumé</h2>
       </div>
-    </section>
-  );
-};
+      <button className="text-link print-link" type="button" onClick={() => window.print()}>
+        Print / save CV <span aria-hidden="true">↗</span>
+      </button>
+    </div>
+
+    <div className="resume-list">
+      {experiences.map((item) => (
+        <article className="resume-entry" key={item.role}>
+          <p className="resume-period">{item.period}</p>
+          <div className="resume-details">
+            <div className="resume-title-row">
+              <div>
+                <h3>{item.role}</h3>
+                <p className="resume-company">{item.company}</p>
+              </div>
+              <span className="resume-marker" aria-hidden="true">↗</span>
+            </div>
+            <p className="resume-description">{item.description}</p>
+            <ul>{item.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+);
 
 export default Experience;
