@@ -6,6 +6,7 @@ const navLinks = [
   { name: 'Work', href: '#projects' },
   { name: 'Contact', href: '#contact' },
 ];
+const cvPath = `${import.meta.env.BASE_URL}SHEHAN-DISSANAYAKE-CV.pdf`;
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -31,7 +32,7 @@ const Navbar = () => {
         </div>
 
         <div className="nav-end">
-          <a className="nav-cv-link" href="/SHEHAN-DISSANAYAKE-CV.pdf" download="Shehan-Dissanayake-CV.pdf">Download CV <span aria-hidden="true">↓</span></a>
+          <a className="nav-cv-link" href={cvPath} download="Shehan-Dissanayake-CV.pdf">Download CV <span aria-hidden="true">↓</span></a>
           <span className="nav-year">PORTFOLIO&nbsp; / &nbsp;{new Date().getFullYear()}</span>
           <button className="mobile-nav-toggle" type="button" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
             <span /><span />
@@ -43,7 +44,7 @@ const Navbar = () => {
         {navLinks.map((link) => (
           <a key={link.name} href={link.href} onClick={() => setMenuOpen(false)}>{link.name}</a>
         ))}
-        <a href="/SHEHAN-DISSANAYAKE-CV.pdf" download="Shehan-Dissanayake-CV.pdf" onClick={() => setMenuOpen(false)}>Download CV ↓</a>
+        <a href={cvPath} download="Shehan-Dissanayake-CV.pdf" onClick={() => setMenuOpen(false)}>Download CV ↓</a>
       </div>
     </header>
   );

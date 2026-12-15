@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 const emailAddress = 'shehandissanayake8@gmail.com';
-const cvPath = '/SHEHAN-DISSANAYAKE-CV.pdf';
+const cvPath = `${import.meta.env.BASE_URL}SHEHAN-DISSANAYAKE-CV.pdf`;
 
 const contactLinks = [
   { label: 'Email', value: emailAddress, href: `mailto:${emailAddress}` },
